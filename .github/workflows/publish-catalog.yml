@@ -1,0 +1,57 @@
+name: Publish Signed Market Catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'entries/**'
+      - 'cmd/market-tool/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+
+      - name: Validate entries
+        run: go run ./cmd/market-tool validate -entries entries
+
+      - name: Build and publish signed catalog
+        if: ${{ secrets.MARKET_SIGNING_KEY != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKET_SIGNING_KEY: ${{ secrets.MARKET_SIGNING_KEY }}
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        run: |
+          set -euo pipefail
+          NEXT_SEQ=1
+          if gh release download market-index -p catalog.signed.json -O /tmp/prev-catalog.json 2>/dev/null; then
+            PREV_SEQ=$(jq -r '.payload.sequence // 0' /tmp/prev-catalog.json)
+            NEXT_SEQ=$((PREV_SEQ + 1))
+          fi
+          echo "Building catalog sequence=${NEXT_SEQ}"
+          umask 077
+          printf '%s\n' "$MARKET_SIGNING_KEY" > /tmp/market.key
+          trap 'rm -f /tmp/market.key /tmp/prev-catalog.json' EXIT
+
+          go run ./cmd/market-tool build \
+            -entries entries \
+            -key /tmp/market.key \
+            -sequence "$NEXT_SEQ" \
+            -out dist/catalog.signed.json
+
+          if gh release view market-index >/dev/null 2>&1; then
+            gh release upload market-index dist/catalog.signed.json --clobber
+          else
+            gh release create market-index dist/catalog.signed.json \
+              --title "星枢官方扩展市场索引 (seq=${NEXT_SEQ})" \
+              --notes "Ed25519 签名官方扩展目录 catalog.signed.json"
+          fi
