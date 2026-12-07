@@ -1,0 +1,27 @@
+{
+  "id": "wuwa-06-nameless-dream",
+  "kind": "workflow",
+  "gameKey": "wuwa",
+  "gameName": "鸣潮",
+  "name": "第二索拉：未名之梦",
+  "summary": "第二索拉：未名之梦活动全自动纯后台流程（日程排表、对话推进、奖励领取与断点续跑）。启动前请先打开活动首页或当前旅程。",
+  "author": "Yumouqianxia",
+  "version": "1.0.0",
+  "mode": "queue",
+  "requires": [
+    {
+      "id": "ppocr",
+      "version": "1.1.0"
+    },
+    {
+      "id": "wuwa-combat",
+      "version": "1.6.26"
+    }
+  ],
+  "artifact": {
+    "tag": "wuwa-06-nameless-dream-v1.0.0",
+    "file": "wuwa-06-nameless-dream-v1.0.0.yotta-workflow",
+    "size": 2453,
+    "sha256": "200666802242d66cf67554fd056358ac91b3626d1790deabf25a0bc4391f2d36"
+  }
+}
