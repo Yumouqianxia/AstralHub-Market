@@ -1,0 +1,22 @@
+{
+  "id": "ppocr",
+  "kind": "plugin",
+  "gameKey": "common",
+  "gameName": "通用组件",
+  "gameIconText": "通",
+  "name": "PP-OCRv6 轻量本地识字引擎",
+  "summary": "纯本地 ONNX 高速中英文 OCR 服务（常驻 127.0.0.1:18765），供鸣潮等工作流识别体力、活跃度与按钮文本",
+  "author": "Yumouqianxia",
+  "version": "1.1.0",
+  "changelog": "内置 PP-OCRv6 轻量化检测与识别模型，单次裁剪识字低于 15ms",
+  "sourceUrl": "https://github.com/Yumouqianxia/AstralHub-Market",
+  "tags": ["通用", "OCR", "必备组件"],
+  "minAstralHubVersion": "1.0.7",
+  "packageId": "https://local.yotta.plugin/ppocr/packages/ppocr/v1",
+  "artifact": {
+    "tag": "ppocr-v1.1.0",
+    "file": "ppocr-1.1.0-windows-amd64.ynp",
+    "size": 44622833,
+    "sha256": "cfd2c9d9728ca1e73ddc0343fd1804c41888ca03b60a891d22a201f0a12cd7ec"
+  }
+}

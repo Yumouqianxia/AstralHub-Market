@@ -1,0 +1,25 @@
+{
+  "id": "wuwa-echo-farm",
+  "kind": "workflow",
+  "gameKey": "wuwa",
+  "gameName": "鸣潮",
+  "gameIconText": "鸣",
+  "name": "声骸刷取",
+  "summary": "4C Boss 声骸循环刷取（支持特殊 Boss 机制与死亡回血重进）与梦魇巢穴自动清理吸收",
+  "author": "Yumouqianxia",
+  "version": "1.6.26",
+  "tags": ["鸣潮", "声骸刷取", "纯后台"],
+  "minAstralHubVersion": "1.0.7",
+  "mode": "queue",
+  "defaultEnabled": true,
+  "requires": [
+    { "id": "ppocr", "version": "1.1.0" },
+    { "id": "wuwa-combat", "version": "1.6.26" }
+  ],
+  "artifact": {
+    "tag": "wuwa-workflows-v1.6.26",
+    "file": "wuwa-02-echo-farm.yotta-workflow",
+    "size": 5056,
+    "sha256": "52df3950570ea5dc5d5869f5b2406300da050c2a616d438537ca675146222bbe"
+  }
+}

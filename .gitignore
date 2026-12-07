@@ -1,0 +1,6 @@
+staging/
+dist/
+*.key
+*.ynp
+*.yotta-workflow
+*.zip

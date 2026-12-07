@@ -1,0 +1,25 @@
+{
+  "id": "wuwa-echo-manage",
+  "kind": "workflow",
+  "gameKey": "wuwa",
+  "gameName": "鸣潮",
+  "gameIconText": "鸣",
+  "name": "声骸管理",
+  "summary": "声骸自动融合（100/100 弃置或数据坞五合一）、强化双暴筛选与主属性重构",
+  "author": "Yumouqianxia",
+  "version": "1.6.26",
+  "tags": ["鸣潮", "声骸管理", "纯后台"],
+  "minAstralHubVersion": "1.0.7",
+  "mode": "queue",
+  "defaultEnabled": true,
+  "requires": [
+    { "id": "ppocr", "version": "1.1.0" },
+    { "id": "wuwa-combat", "version": "1.6.26" }
+  ],
+  "artifact": {
+    "tag": "wuwa-workflows-v1.6.26",
+    "file": "wuwa-03-echo-manage.yotta-workflow",
+    "size": 5397,
+    "sha256": "28c5b6c05bf9ab960e4f98aeffdc3b4b952d5cc94279cf746cf2da8217d0cfaf"
+  }
+}

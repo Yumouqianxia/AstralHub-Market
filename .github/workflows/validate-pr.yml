@@ -1,0 +1,18 @@
+name: Validate Market PR
+
+on:
+  pull_request:
+    paths:
+      - 'entries/**'
+      - 'cmd/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Validate entries schema & dependency graph
+        run: go run ./cmd/market-tool validate -entries entries
