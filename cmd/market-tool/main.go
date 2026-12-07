@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
@@ -351,6 +352,18 @@ func cmdBuild(args []string) error {
 		return err
 	}
 	outBytes = append(outBytes, '\n')
+	// Self-verify the emitted file using the exact canonical compact-payload verification rule.
+	var check SignedCatalog
+	if err := json.Unmarshal(outBytes, &check); err != nil {
+		return fmt.Errorf("self-verify unmarshal failed: %w", err)
+	}
+	var compactCheck bytes.Buffer
+	if err := json.Compact(&compactCheck, check.Payload); err != nil {
+		return fmt.Errorf("self-verify compact failed: %w", err)
+	}
+	if !ed25519.Verify(pub, append([]byte(catalogSignPrefix), compactCheck.Bytes()...), sig) {
+		return errors.New("self-verify Ed25519 signature check failed")
+	}
 	if err := os.MkdirAll(filepath.Dir(*outPath), 0o755); err != nil {
 		return err
 	}
