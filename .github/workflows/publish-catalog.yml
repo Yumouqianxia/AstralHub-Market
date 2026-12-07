@@ -11,8 +11,13 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: publish-market-catalog
+  cancel-in-progress: false
+
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,18 +30,27 @@ jobs:
         run: go run ./cmd/market-tool validate -entries entries
 
       - name: Build and publish signed catalog
-        if: ${{ secrets.MARKET_SIGNING_KEY != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           MARKET_SIGNING_KEY: ${{ secrets.MARKET_SIGNING_KEY }}
-          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
         run: |
           set -euo pipefail
+          if [ -z "$MARKET_SIGNING_KEY" ]; then
+            echo "MARKET_SIGNING_KEY secret is not configured; skipping catalog signing."
+            exit 0
+          fi
+
           NEXT_SEQ=1
-          if gh release download market-index -p catalog.signed.json -O /tmp/prev-catalog.json 2>/dev/null; then
-            PREV_SEQ=$(jq -r '.payload.sequence // 0' /tmp/prev-catalog.json)
+          if gh release view market-index >/dev/null 2>&1; then
+            gh release download market-index -p catalog.signed.json -O /tmp/prev-catalog.json
+            PREV_SEQ=$(jq -er '.payload.sequence | tostring' /tmp/prev-catalog.json)
+            if ! printf '%s' "$PREV_SEQ" | grep -Eq '^[1-9][0-9]{0,9}$'; then
+              echo "Invalid previous catalog sequence: $PREV_SEQ" >&2
+              exit 1
+            fi
             NEXT_SEQ=$((PREV_SEQ + 1))
           fi
+
           echo "Building catalog sequence=${NEXT_SEQ}"
           umask 077
           printf '%s\n' "$MARKET_SIGNING_KEY" > /tmp/market.key
