@@ -6,7 +6,8 @@
   "name": "第二索拉：未名之梦",
   "summary": "第二索拉：未名之梦活动全自动纯后台流程（日程排表、对话推进、奖励领取与断点续跑）。启动前请先打开活动首页或当前旅程。",
   "author": "Yumouqianxia",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "changelog": "修复工作流 JCS 规范化摘要，支持直接通过星枢一键安装",
   "mode": "queue",
   "requires": [
     {
@@ -19,9 +20,9 @@
     }
   ],
   "artifact": {
-    "tag": "wuwa-06-nameless-dream-v1.0.0",
-    "file": "wuwa-06-nameless-dream-v1.0.0.yotta-workflow",
-    "size": 2453,
-    "sha256": "200666802242d66cf67554fd056358ac91b3626d1790deabf25a0bc4391f2d36"
+    "tag": "wuwa-06-nameless-dream-v1.0.1",
+    "file": "wuwa-06-nameless-dream-v1.0.1.yotta-workflow",
+    "size": 2521,
+    "sha256": "e1b63847368a5e93d589a2c256ff61c087278f8372982db2f60dd5f6abc79ab7"
   }
 }
