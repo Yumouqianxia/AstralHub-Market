@@ -99,6 +99,8 @@ func main() {
 		err = cmdValidate(os.Args[2:])
 	case "build":
 		err = cmdBuild(os.Args[2:])
+	case "sync-cnb":
+		err = cmdSyncCNB(os.Args[2:])
 	default:
 		err = fmt.Errorf("unknown subcommand %q", os.Args[1])
 	}

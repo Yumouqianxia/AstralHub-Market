@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-go@v5
         with:
@@ -29,10 +31,11 @@ jobs:
       - name: Validate entries
         run: go run ./cmd/market-tool validate -entries entries
 
-      - name: Build and publish signed catalog
+      - name: Build, sign, and mirror catalog
         env:
           GH_TOKEN: ${{ github.token }}
           MARKET_SIGNING_KEY: ${{ secrets.MARKET_SIGNING_KEY }}
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "$MARKET_SIGNING_KEY" ]; then
@@ -54,7 +57,7 @@ jobs:
           echo "Building catalog sequence=${NEXT_SEQ}"
           umask 077
           printf '%s\n' "$MARKET_SIGNING_KEY" > /tmp/market.key
-          trap 'rm -f /tmp/market.key /tmp/prev-catalog.json' EXIT
+          trap 'rm -f /tmp/market.key /tmp/prev-catalog.json; rm -rf /tmp/cnb-sync-assets' EXIT
 
           go run ./cmd/market-tool build \
             -entries entries \
@@ -62,10 +65,52 @@ jobs:
             -sequence "$NEXT_SEQ" \
             -out dist/catalog.signed.json
 
+          # Mirror changed entry release assets from GitHub -> CNB (verified against entry SHA-256) BEFORE publishing index!
+          if [ -n "$CNB_TOKEN" ]; then
+            mkdir -p /tmp/cnb-sync-assets
+            CHANGED_ENTRIES=$(git diff --name-only HEAD~1 HEAD -- 'entries/**/*.json' 2>/dev/null || true)
+            for ef in $CHANGED_ENTRIES; do
+              [ -f "$ef" ] || continue
+              TAG=$(jq -r '.artifact.tag // empty' "$ef")
+              FILE=$(jq -r '.artifact.file // empty' "$ef")
+              EXPECT_SHA=$(jq -r '.artifact.sha256 // empty' "$ef")
+              NAME=$(jq -r '.name // empty' "$ef")
+              VER=$(jq -r '.version // empty' "$ef")
+              if [ -n "$TAG" ] && [ -n "$FILE" ] && [ -n "$EXPECT_SHA" ]; then
+                echo "Mirroring asset ${TAG}/${FILE} to CNB..."
+                DST="/tmp/cnb-sync-assets/${FILE}"
+                gh release download "$TAG" -p "$FILE" -O "$DST" --clobber
+                ACTUAL_SHA=$(sha256sum "$DST" | awk '{print $1}')
+                if [ "$ACTUAL_SHA" != "$EXPECT_SHA" ]; then
+                  echo "SHA-256 mismatch for ${TAG}/${FILE}: expect ${EXPECT_SHA}, got ${ACTUAL_SHA}" >&2
+                  exit 1
+                fi
+                go run ./cmd/market-tool sync-cnb \
+                  -repo "Yumouqianxia/AstralHub-Market" \
+                  -tag "$TAG" \
+                  -name "${NAME} v${VER}" \
+                  -notes "Mirrored automatically from GitHub Release ${TAG}" \
+                  "$DST"
+                rm -f "$DST"
+              fi
+            done
+          fi
+
+          # Publish signed catalog to GitHub Release
           if gh release view market-index >/dev/null 2>&1; then
             gh release upload market-index dist/catalog.signed.json --clobber
           else
             gh release create market-index dist/catalog.signed.json \
               --title "星枢官方扩展市场索引 (seq=${NEXT_SEQ})" \
               --notes "Ed25519 签名官方扩展目录 catalog.signed.json"
+          fi
+
+          # Mirror signed catalog to CNB Release
+          if [ -n "$CNB_TOKEN" ]; then
+            go run ./cmd/market-tool sync-cnb \
+              -repo "Yumouqianxia/AstralHub-Market" \
+              -tag "market-index" \
+              -name "星枢官方扩展市场索引 (seq=${NEXT_SEQ})" \
+              -notes "Ed25519 签名官方扩展目录 catalog.signed.json" \
+              dist/catalog.signed.json
           fi

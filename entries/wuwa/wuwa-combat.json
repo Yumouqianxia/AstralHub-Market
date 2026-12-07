@@ -7,16 +7,16 @@
   "name": "鸣潮全角色纯后台战斗引擎",
   "summary": "内置 58 名角色循环、日常清体、声骸刷取与管理、纯后台 35ms PostMessage 不抢鼠标",
   "author": "Yumouqianxia",
-  "version": "1.6.26",
-  "changelog": "修复 1440p 后台大招标记、共鸣技能 2s 放行、终态前释放按键、HSV 协奏环、跨回合重锁计时与每日闭环",
+  "version": "1.6.27",
+  "changelog": "新增原生 galgame（第二索拉：未名之梦）步进动作支持，兼容全部既有工作流",
   "sourceUrl": "https://github.com/Yumouqianxia/AstralHub-Market",
   "tags": ["鸣潮", "纯后台", "战斗插件", "58角色"],
   "minAstralHubVersion": "1.0.7",
   "packageId": "https://local.yotta.plugin/wuwa-combat/packages/wuwa-combat/v1",
   "artifact": {
-    "tag": "wuwa-combat-v1.6.26",
-    "file": "wuwa-combat-1.6.26-windows-amd64.ynp",
-    "size": 51246234,
-    "sha256": "d3f69f945bb7a4b3fd6e36c82e8eca0b8c2802caf045e7c5f42ec61483e29ef5"
+    "tag": "wuwa-combat-v1.6.27",
+    "file": "wuwa-combat-1.6.27-windows-amd64.ynp",
+    "size": 51266799,
+    "sha256": "dcb94c33ebcdb1b57e41713e802ad90ed88d0a7b6529bebcd7bf44d513781ca7"
   }
 }
