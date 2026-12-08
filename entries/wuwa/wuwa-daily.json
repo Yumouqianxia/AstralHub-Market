@@ -7,8 +7,8 @@
   "name": "每日一条龙",
   "summary": "清体力（无音区 / 凝素领域 / 模拟领域 / 养成目标）、寻路领奖与每日活跃 / 邮件 / 先约电台一键领取",
   "author": "Yumouqianxia",
-  "version": "1.6.26",
-  "changelog": "支持 100 活跃自动跳过刷本或一键清空全部波片，纯后台不抢鼠标",
+  "version": "1.6.27",
+  "changelog": "移除冗余的「自动战斗设置 / 手动配队」配置项，默认直接按当前游戏编队自动识别开打，界面更简洁",
   "tags": ["鸣潮", "每日一条龙", "纯后台"],
   "minAstralHubVersion": "1.0.7",
   "mode": "queue",
@@ -18,9 +18,9 @@
     { "id": "wuwa-combat", "version": "1.6.27" }
   ],
   "artifact": {
-    "tag": "wuwa-workflows-v1.6.26",
+    "tag": "wuwa-workflows-v1.6.27",
     "file": "wuwa-01-daily.yotta-workflow",
-    "size": 10268,
-    "sha256": "31ca7273a5783f92e8d15d0c6838368ad59bf35f691bb0a0cd2176914b02c707"
+    "size": 10023,
+    "sha256": "50cabdccf67fe1250c207a8181dab60ea210113365a9eb36f343a56420d913c4"
   }
 }
