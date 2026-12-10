@@ -39,26 +39,64 @@ type Artifact struct {
 	SHA256 string `json:"sha256"`
 }
 
+type SourceSpec struct {
+	Provider       string   `json:"provider,omitempty"`
+	GitHubRepo     string   `json:"githubRepo,omitempty"`
+	UpstreamURL    string   `json:"upstreamUrl,omitempty"`
+	MirrorChyanRID string   `json:"mirrorchyanRid,omitempty"`
+	CNBRepo        string   `json:"cnbRepo,omitempty"`
+	CNBMirrors     []string `json:"cnbMirrors,omitempty"`
+	SHA256         string   `json:"sha256,omitempty"`
+	Size           int64    `json:"size,omitempty"`
+	License        string   `json:"license,omitempty"`
+	Homepage       string   `json:"homepage,omitempty"`
+	Attribution    string   `json:"attribution,omitempty"`
+}
+
+type RuntimeSpec struct {
+	Engine           string `json:"engine,omitempty"`
+	PythonVersion    string `json:"pythonVersion,omitempty"`
+	RequirementsPath string `json:"requirementsPath,omitempty"`
+	LockfileSHA256   string `json:"lockfileSha256,omitempty"`
+	EntryHint        string `json:"entryHint,omitempty"`
+}
+
+type ReleaseChannel struct {
+	Version     string   `json:"version"`
+	Changelog   string   `json:"changelog,omitempty"`
+	PublishedAt string   `json:"publishedAt,omitempty"`
+	Tag         string   `json:"tag,omitempty"`
+	File        string   `json:"file,omitempty"`
+	UpstreamURL string   `json:"upstreamUrl,omitempty"`
+	CNBMirrors  []string `json:"cnbMirrors,omitempty"`
+	SHA256      string   `json:"sha256"`
+	Size        int64    `json:"size"`
+}
+
 type Entry struct {
-	ID                  string    `json:"id"`
-	Kind                string    `json:"kind"` // plugin | workflow | bundle
-	GameKey             string    `json:"gameKey"`
-	GameName            string    `json:"gameName"`
-	GameIconText        string    `json:"gameIconText,omitempty"`
-	Name                string    `json:"name"`
-	Summary             string    `json:"summary"`
-	Author              string    `json:"author"`
-	Version             string    `json:"version"`
-	Changelog           string    `json:"changelog,omitempty"`
-	SourceURL           string    `json:"sourceUrl,omitempty"`
-	Tags                []string  `json:"tags,omitempty"`
-	MinAstralHubVersion string    `json:"minAstralHubVersion,omitempty"`
-	PackageID           string    `json:"packageId,omitempty"`
-	Mode                string    `json:"mode,omitempty"` // queue | daemon
-	DefaultEnabled      *bool     `json:"defaultEnabled,omitempty"`
-	Requires            []DepRef  `json:"requires,omitempty"`
-	Includes            []DepRef  `json:"includes,omitempty"`
-	Artifact            *Artifact `json:"artifact,omitempty"`
+	ID                  string          `json:"id"`
+	Kind                string          `json:"kind"` // plugin | workflow | bundle | maa-pack | ok-script | native-pack | local-app
+	GameKey             string          `json:"gameKey"`
+	GameName            string          `json:"gameName"`
+	GameIconText        string          `json:"gameIconText,omitempty"`
+	Name                string          `json:"name"`
+	Summary             string          `json:"summary"`
+	Author              string          `json:"author"`
+	Version             string          `json:"version"`
+	Changelog           string          `json:"changelog,omitempty"`
+	SourceURL           string          `json:"sourceUrl,omitempty"`
+	Tags                []string        `json:"tags,omitempty"`
+	MinAstralHubVersion string          `json:"minAstralHubVersion,omitempty"`
+	PackageID           string          `json:"packageId,omitempty"`
+	Mode                string          `json:"mode,omitempty"` // queue | daemon
+	DefaultEnabled      *bool           `json:"defaultEnabled,omitempty"`
+	Requires            []DepRef        `json:"requires,omitempty"`
+	Includes            []DepRef        `json:"includes,omitempty"`
+	Artifact            *Artifact       `json:"artifact,omitempty"`
+	Source              *SourceSpec     `json:"source,omitempty"`
+	Runtime             *RuntimeSpec    `json:"runtime,omitempty"`
+	PrereleaseOnly      bool            `json:"prereleaseOnly,omitempty"`
+	Prerelease          *ReleaseChannel `json:"prerelease,omitempty"`
 }
 
 type CatalogPayload struct {
@@ -101,6 +139,10 @@ func main() {
 		err = cmdBuild(os.Args[2:])
 	case "sync-cnb":
 		err = cmdSyncCNB(os.Args[2:])
+	case "sync-upstream":
+		err = cmdSyncUpstream(os.Args[2:])
+	case "discover-ok-script":
+		err = cmdDiscoverOkScript(os.Args[2:])
 	default:
 		err = fmt.Errorf("unknown subcommand %q", os.Args[1])
 	}
@@ -199,8 +241,67 @@ func validateEntries(entries []Entry) error {
 			if len(e.Includes) == 0 {
 				return fmt.Errorf("bundle %q must declare non-empty includes", e.ID)
 			}
+		case "maa-pack":
+			if e.Source == nil && e.Artifact == nil && e.Prerelease == nil {
+				return fmt.Errorf("maa-pack %q must declare source, artifact, or prerelease", e.ID)
+			}
+			if e.Source != nil && (e.Source.CNBRepo != "" || len(e.Source.CNBMirrors) > 0) {
+				return fmt.Errorf("maa-pack %q must not use CNB mirrors (use mirrorchyanRid or GitHub Release)", e.ID)
+			}
+			if e.Prerelease != nil && len(e.Prerelease.CNBMirrors) > 0 {
+				return fmt.Errorf("maa-pack %q prerelease must not use CNB mirrors", e.ID)
+			}
+		case "ok-script", "native-pack", "local-app":
+			if e.Source == nil && e.Artifact == nil && e.Prerelease == nil {
+				return fmt.Errorf("%s %q must declare source, artifact, or prerelease", e.Kind, e.ID)
+			}
 		default:
 			return fmt.Errorf("entry %q has unsupported kind %q", e.ID, e.Kind)
+		}
+		// Reject mutable branch archives and enforce consistent 64-hex SHA-256 pins.
+		if e.Source != nil && e.Source.UpstreamURL != "" {
+			if strings.Contains(e.Source.UpstreamURL, "/archive/refs/heads/") {
+				return fmt.Errorf("entry %q source.upstreamUrl must not point to mutable branch archive %q", e.ID, e.Source.UpstreamURL)
+			}
+			if !strings.HasPrefix(e.Source.UpstreamURL, "https://") {
+				return fmt.Errorf("entry %q source.upstreamUrl must use https://", e.ID)
+			}
+			if !reSHA256Hex.MatchString(strings.ToLower(e.Source.SHA256)) {
+				return fmt.Errorf("entry %q source with upstreamUrl must provide valid 64-hex sha256", e.ID)
+			}
+			if e.Source.Size <= 0 {
+				return fmt.Errorf("entry %q source with upstreamUrl must provide positive size", e.ID)
+			}
+		}
+		if e.Source != nil && e.Artifact != nil && e.Source.SHA256 != "" && e.Artifact.SHA256 != "" {
+			if !strings.EqualFold(e.Source.SHA256, e.Artifact.SHA256) {
+				return fmt.Errorf("entry %q has conflicting source.sha256 and artifact.sha256", e.ID)
+			}
+		}
+		if e.PrereleaseOnly {
+			if e.Prerelease == nil {
+				return fmt.Errorf("entry %q sets prereleaseOnly=true but has no prerelease object", e.ID)
+			}
+			if e.Artifact != nil || (e.Source != nil && e.Source.UpstreamURL != "") {
+				return fmt.Errorf("entry %q sets prereleaseOnly=true and must not carry top-level stable download URLs (prevents legacy opt-in bypass)", e.ID)
+			}
+		}
+		if e.Prerelease != nil {
+			if strings.TrimSpace(e.Prerelease.Version) == "" {
+				return fmt.Errorf("entry %q prerelease missing version", e.ID)
+			}
+			if !reSHA256Hex.MatchString(strings.ToLower(e.Prerelease.SHA256)) {
+				return fmt.Errorf("entry %q prerelease has invalid sha256 %q", e.ID, e.Prerelease.SHA256)
+			}
+			if e.Prerelease.Size <= 0 {
+				return fmt.Errorf("entry %q prerelease has invalid size %d", e.ID, e.Prerelease.Size)
+			}
+			if !strings.HasPrefix(e.Prerelease.UpstreamURL, "https://") {
+				return fmt.Errorf("entry %q prerelease.upstreamUrl must use https://", e.ID)
+			}
+			if strings.Contains(e.Prerelease.UpstreamURL, "/archive/refs/heads/") {
+				return fmt.Errorf("entry %q prerelease.upstreamUrl must not point to mutable branch archive", e.ID)
+			}
 		}
 		if e.Artifact != nil {
 			if !reSHA256Hex.MatchString(strings.ToLower(e.Artifact.SHA256)) {

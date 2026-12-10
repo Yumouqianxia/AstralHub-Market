@@ -1,0 +1,35 @@
+{
+  "id": "ok-nte",
+  "kind": "ok-script",
+  "gameKey": "nte",
+  "gameName": "异环",
+  "gameIconText": "异",
+  "name": "OK-NTE（ok-script 异环自动化）",
+  "summary": "ok-script 生态异环自动化套件，与 ok-ww/ok-ap 共享同一份 Python 3.12.10 底座、依赖完全隔离互不冲突",
+  "author": "ok-oldking",
+  "version": "1.4.10",
+  "changelog": "更新日志 v1.4.9 -\u003e v1.4.10:",
+  "sourceUrl": "https://github.com/ok-oldking/ok-nte",
+  "tags": [
+    "异环",
+    "ok-script",
+    "共享Python"
+  ],
+  "minAstralHubVersion": "2.0.0",
+  "source": {
+    "provider": "github",
+    "githubRepo": "BnanZ0/ok-nte",
+    "upstreamUrl": "https://github.com/BnanZ0/ok-nte/releases/download/v1.4.10/ok-nte-win32.zip",
+    "sha256": "e7c8105cc66a854cdc4769c92731d1f00318d9e566424c1812640143de867f69",
+    "size": 5241362,
+    "license": "GPL-3.0",
+    "homepage": "https://github.com/ok-oldking/ok-nte",
+    "attribution": "Upstream by ok-oldking (GPL-3.0)"
+  },
+  "runtime": {
+    "engine": "ok-script",
+    "pythonVersion": "3.12.10",
+    "requirementsPath": "requirements.txt",
+    "entryHint": "main.py"
+  }
+}

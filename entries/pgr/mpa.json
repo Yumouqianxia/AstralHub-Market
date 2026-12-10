@@ -1,0 +1,36 @@
+{
+  "id": "mpa",
+  "kind": "maa-pack",
+  "gameKey": "pgr",
+  "gameName": "战双帕弥什",
+  "gameIconText": "战",
+  "name": "MPA（战双帕弥什自动化）",
+  "summary": "基于 MaaFramework 的战双帕弥什自动化资源包，星枢自动复用共享 Python 3.12.10 + 独立 venv 原生执行，无需拉起 FOS.exe",
+  "author": "overflow65537",
+  "version": "3.14.0",
+  "changelog": "[3.14.0] - 2026-12-09",
+  "sourceUrl": "https://github.com/overflow65537/MAA_Punish",
+  "tags": [
+    "战双帕弥什",
+    "MaaFramework",
+    "托管Python"
+  ],
+  "minAstralHubVersion": "2.0.0",
+  "source": {
+    "provider": "mirrorchyan",
+    "githubRepo": "overflow65537/MAA_Punish",
+    "upstreamUrl": "https://github.com/overflow65537/MAA_Punish/releases/download/v3.14.0/MPA-win-x86_64-v3.14.0.zip",
+    "mirrorchyanRid": "MPA",
+    "sha256": "05f86eacde640846bb613e89e5b58646585c835a77ea652f6628a599559f527b",
+    "size": 194854926,
+    "license": "GPL-3.0",
+    "homepage": "https://github.com/overflow65537/MAA_Punish",
+    "attribution": "Upstream by overflow65537 (GPL-3.0)"
+  },
+  "runtime": {
+    "engine": "maa",
+    "pythonVersion": "3.12.10",
+    "requirementsPath": "requirements.txt",
+    "entryHint": "interface.json"
+  }
+}

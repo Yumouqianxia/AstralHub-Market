@@ -1,0 +1,35 @@
+{
+  "id": "ok-ap",
+  "kind": "ok-script",
+  "gameKey": "ap",
+  "gameName": "蓝色星原：旅谣",
+  "gameIconText": "星",
+  "name": "OK-AP（ok-script 蓝色星原自动化）",
+  "summary": "ok-script 生态蓝色星原自动化套件，复用星枢共享 Python 3.12.10 底座与独立隔离 venv",
+  "author": "ok-oldking",
+  "version": "0.3.6",
+  "changelog": "![Windows](https://img.shields.io/badge/platform-Windows-blue)",
+  "sourceUrl": "https://github.com/ok-oldking/ok-azur-promilia",
+  "tags": [
+    "蓝色星原",
+    "ok-script",
+    "共享Python"
+  ],
+  "minAstralHubVersion": "2.0.0",
+  "source": {
+    "provider": "github",
+    "githubRepo": "longer-sausage/ok-ap",
+    "upstreamUrl": "https://github.com/longer-sausage/ok-ap/releases/download/v0.3.6/ok-ap-win32-v0.3.6.zip",
+    "sha256": "bd78f31bf0bc4c691efccb4112c2ee552dce3bb092c4735b19d04e9737406684",
+    "size": 5020022,
+    "license": "GPL-3.0",
+    "homepage": "https://github.com/ok-oldking/ok-azur-promilia",
+    "attribution": "Upstream by ok-oldking (GPL-3.0)"
+  },
+  "runtime": {
+    "engine": "ok-script",
+    "pythonVersion": "3.12.10",
+    "requirementsPath": "requirements.txt",
+    "entryHint": "main.py"
+  }
+}
