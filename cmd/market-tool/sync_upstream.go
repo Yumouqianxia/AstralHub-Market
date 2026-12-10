@@ -157,6 +157,7 @@ func cmdSyncUpstream(args []string) error {
 	cfgPath := fs.String("config", "upstream.json", "path to upstream sync config")
 	ledgerFlag := fs.String("ledger", "", "path to historical sha256 retag ledger (default: <config_dir>/upstream-digests.json)")
 	allowRetag := fs.Bool("allow-retag", false, "allow different sha256 for an already-published tag+file")
+	strict := fs.Bool("strict", false, "exit non-zero if any target fails upstream fetch or hashing")
 	dryRun := fs.Bool("dry-run", false, "print updates without modifying entry files")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -190,6 +191,7 @@ func cmdSyncUpstream(args []string) error {
 	}
 
 	updatedCount := 0
+	failedCount := 0
 	for _, t := range cfg.Targets {
 		fmt.Printf("[sync] %s (%s)...\n", t.EntryFile, t.GitHubRepo)
 		reAsset, err := regexp.Compile(t.AssetRegex)
@@ -206,6 +208,7 @@ func cmdSyncUpstream(args []string) error {
 		)
 		if err != nil {
 			fmt.Printf("  WARN: preserving last-known-good for %s (%v)\n", t.EntryFile, err)
+			failedCount++
 			continue
 		}
 
@@ -218,11 +221,24 @@ func cmdSyncUpstream(args []string) error {
 			return fmt.Errorf("parse entry %s: %w", t.EntryFile, err)
 		}
 
-		// Seed any pre-existing entry pins into the ledger before updating so replaced releases
-		// remain protected against silent retag mutation if they ever reappear.
+		// Seed any pre-existing entry pins (source, artifact, prerelease) into the ledger before
+		// updating or clearing so replaced releases remain protected if they ever reappear.
 		if entry.Source != nil && entry.Source.UpstreamURL != "" && reSHA256Hex.MatchString(strings.ToLower(entry.Source.SHA256)) {
 			if _, ok := ledger[entry.Source.UpstreamURL]; !ok {
 				ledger[entry.Source.UpstreamURL] = strings.ToLower(entry.Source.SHA256)
+			}
+		}
+		if entry.Artifact != nil && reSHA256Hex.MatchString(strings.ToLower(entry.Artifact.SHA256)) {
+			if entry.Artifact.URL != "" {
+				if _, ok := ledger[entry.Artifact.URL]; !ok {
+					ledger[entry.Artifact.URL] = strings.ToLower(entry.Artifact.SHA256)
+				}
+			}
+			if entry.Artifact.Tag != "" && entry.Artifact.File != "" {
+				k := fmt.Sprintf("%s|%s|%s", strings.ToLower(t.GitHubRepo), entry.Artifact.Tag, entry.Artifact.File)
+				if _, ok := ledger[k]; !ok {
+					ledger[k] = strings.ToLower(entry.Artifact.SHA256)
+				}
 			}
 		}
 		if entry.Prerelease != nil && entry.Prerelease.UpstreamURL != "" && reSHA256Hex.MatchString(strings.ToLower(entry.Prerelease.SHA256)) {
@@ -241,6 +257,7 @@ func cmdSyncUpstream(args []string) error {
 			sha, size, err := resolveAssetSHA256(client, ghToken, stableAsset)
 			if err != nil {
 				fmt.Printf("  WARN: hash stable %s failed (%v); preserving\n", stableAsset.Name, err)
+				failedCount++
 				continue
 			}
 			if err := checkAndRecordRetag(ledger, &entry, t.GitHubRepo, stableRel.TagName, stableAsset.Name, stableAsset.BrowserDownloadURL, sha, *allowRetag); err != nil {
@@ -249,6 +266,8 @@ func cmdSyncUpstream(args []string) error {
 			ver := strings.TrimPrefix(stableRel.TagName, "v")
 			entry.Version = ver
 			entry.PrereleaseOnly = false
+			// Clear any superseded top-level artifact so its old SHA cannot conflict with the new source.sha256.
+			entry.Artifact = nil
 			if entry.Source == nil {
 				entry.Source = &SourceSpec{}
 			}
@@ -267,6 +286,7 @@ func cmdSyncUpstream(args []string) error {
 			sha, size, err := resolveAssetSHA256(client, ghToken, preAsset)
 			if err != nil {
 				fmt.Printf("  WARN: hash prerelease %s failed (%v); skipping prerelease\n", preAsset.Name, err)
+				failedCount++
 			} else {
 				if err := checkAndRecordRetag(ledger, &entry, t.GitHubRepo, preRel.TagName, preAsset.Name, preAsset.BrowserDownloadURL, sha, *allowRetag); err != nil {
 					return err
@@ -331,7 +351,10 @@ func cmdSyncUpstream(args []string) error {
 		}
 	}
 
-	fmt.Printf("SYNC_DONE updated=%d\n", updatedCount)
+	fmt.Printf("SYNC_DONE updated=%d failed=%d\n", updatedCount, failedCount)
+	if *strict && failedCount > 0 {
+		return fmt.Errorf("sync-upstream failed on %d target(s) under -strict mode", failedCount)
+	}
 	return nil
 }
 

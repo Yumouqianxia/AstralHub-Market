@@ -24,7 +24,7 @@ jobs:
       - name: Sync upstream stable + prerelease channels
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: go run ./cmd/market-tool sync-upstream -config upstream.json
+        run: go run ./cmd/market-tool sync-upstream -strict -config upstream.json
       - name: Validate synced market entries
         run: go run ./cmd/market-tool validate -entries entries
       - name: Open or update pull request for synced entries
