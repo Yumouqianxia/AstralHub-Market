@@ -3,42 +3,37 @@
     {
       "entryFile": "entries/endfield/maaend.json",
       "githubRepo": "MaaEnd/MaaEnd",
-      "assetRegex": "^MaaEnd-win-x86_64-.*\\.zip$",
+      "assetRegex": "(?i)^MaaEnd-win-x86_64-v.*\\.zip$",
       "maxPages": 5,
-      "allowPrerelease": true,
-      "cnbSync": false
+      "allowPrerelease": true
     },
     {
       "entryFile": "entries/pgr/mpa.json",
       "githubRepo": "overflow65537/MAA_Punish",
-      "assetRegex": "^MPA-win-x86_64-.*\\.zip$",
-      "maxPages": 3,
-      "allowPrerelease": true,
-      "cnbSync": false
+      "assetRegex": "(?i)^MPA-win-x86_64-v.*\\.zip$",
+      "maxPages": 5,
+      "allowPrerelease": true
     },
     {
       "entryFile": "entries/ok-script/ok-ww.json",
       "githubRepo": "ok-oldking/ok-wuthering-waves",
-      "assetRegex": "^ok-ww-win32-China-full-.*\\.zip$",
-      "maxPages": 3,
-      "allowPrerelease": true,
-      "cnbSync": true
+      "assetRegex": "(?i)^ok-ww-win32-China-full-.*\\.zip$",
+      "maxPages": 5,
+      "allowPrerelease": true
     },
     {
       "entryFile": "entries/ok-script/ok-nte.json",
       "githubRepo": "BnanZ0/ok-nte",
-      "assetRegex": "(?i)ok-nte.*\\.zip$",
-      "maxPages": 3,
-      "allowPrerelease": true,
-      "cnbSync": true
+      "assetRegex": "(?i)^ok-nte-win32\\.zip$",
+      "maxPages": 5,
+      "allowPrerelease": true
     },
     {
       "entryFile": "entries/ok-script/ok-ap.json",
       "githubRepo": "longer-sausage/ok-ap",
-      "assetRegex": "(?i)ok-ap.*\\.zip$",
-      "maxPages": 3,
-      "allowPrerelease": true,
-      "cnbSync": true
+      "assetRegex": "(?i)^ok-ap-win32-.*\\.zip$",
+      "maxPages": 5,
+      "allowPrerelease": true
     }
   ]
 }

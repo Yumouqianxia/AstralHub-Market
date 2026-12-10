@@ -258,19 +258,39 @@ func validateEntries(entries []Entry) error {
 		default:
 			return fmt.Errorf("entry %q has unsupported kind %q", e.ID, e.Kind)
 		}
-		// Reject mutable branch archives and enforce consistent 64-hex SHA-256 pins.
-		if e.Source != nil && e.Source.UpstreamURL != "" {
-			if strings.Contains(e.Source.UpstreamURL, "/archive/refs/heads/") {
-				return fmt.Errorf("entry %q source.upstreamUrl must not point to mutable branch archive %q", e.ID, e.Source.UpstreamURL)
+		isMaa := e.Kind == "maa-pack" || (e.Runtime != nil && strings.EqualFold(e.Runtime.Engine, "maa"))
+		if isMaa {
+			if e.Source != nil && (e.Source.CNBRepo != "" || len(e.Source.CNBMirrors) > 0 || isCNBHost(e.Source.UpstreamURL)) {
+				return fmt.Errorf("maa entry %q must not use CNB mirrors or cnb.cool URLs", e.ID)
 			}
-			if !strings.HasPrefix(e.Source.UpstreamURL, "https://") {
-				return fmt.Errorf("entry %q source.upstreamUrl must use https://", e.ID)
+			if e.Artifact != nil && isCNBHost(e.Artifact.URL) {
+				return fmt.Errorf("maa entry %q artifact.url must not use cnb.cool", e.ID)
 			}
-			if !reSHA256Hex.MatchString(strings.ToLower(e.Source.SHA256)) {
-				return fmt.Errorf("entry %q source with upstreamUrl must provide valid 64-hex sha256", e.ID)
+			if e.Prerelease != nil && (len(e.Prerelease.CNBMirrors) > 0 || isCNBHost(e.Prerelease.UpstreamURL)) {
+				return fmt.Errorf("maa entry %q prerelease must not use CNB mirrors or cnb.cool URLs", e.ID)
 			}
-			if e.Source.Size <= 0 {
-				return fmt.Errorf("entry %q source with upstreamUrl must provide positive size", e.ID)
+		}
+
+		// Reject mutable branch archives across ALL URL fields and enforce consistent 64-hex SHA-256 pins.
+		if e.Source != nil {
+			if e.Source.UpstreamURL != "" {
+				if !strings.HasPrefix(e.Source.UpstreamURL, "https://") {
+					return fmt.Errorf("entry %q source.upstreamUrl must use https://", e.ID)
+				}
+				if isMutableBranchArchiveURL(e.Source.UpstreamURL) {
+					return fmt.Errorf("entry %q source.upstreamUrl must not point to mutable branch archive %q", e.ID, e.Source.UpstreamURL)
+				}
+				if !reSHA256Hex.MatchString(strings.ToLower(e.Source.SHA256)) {
+					return fmt.Errorf("entry %q source with upstreamUrl must provide valid 64-hex sha256", e.ID)
+				}
+				if e.Source.Size <= 0 {
+					return fmt.Errorf("entry %q source with upstreamUrl must provide positive size", e.ID)
+				}
+			}
+			for _, m := range e.Source.CNBMirrors {
+				if !strings.HasPrefix(m, "https://") || isMutableBranchArchiveURL(m) {
+					return fmt.Errorf("entry %q source.cnbMirrors contains invalid or mutable URL %q", e.ID, m)
+				}
 			}
 		}
 		if e.Source != nil && e.Artifact != nil && e.Source.SHA256 != "" && e.Artifact.SHA256 != "" {
@@ -282,8 +302,8 @@ func validateEntries(entries []Entry) error {
 			if e.Prerelease == nil {
 				return fmt.Errorf("entry %q sets prereleaseOnly=true but has no prerelease object", e.ID)
 			}
-			if e.Artifact != nil || (e.Source != nil && e.Source.UpstreamURL != "") {
-				return fmt.Errorf("entry %q sets prereleaseOnly=true and must not carry top-level stable download URLs (prevents legacy opt-in bypass)", e.ID)
+			if e.Artifact != nil || (e.Source != nil && (e.Source.UpstreamURL != "" || e.Source.SHA256 != "" || e.Source.Size > 0 || e.Source.CNBRepo != "" || len(e.Source.CNBMirrors) > 0)) {
+				return fmt.Errorf("entry %q sets prereleaseOnly=true and must not carry any top-level stable URLs, CNB mirrors, or stable SHA/size", e.ID)
 			}
 		}
 		if e.Prerelease != nil {
@@ -299,8 +319,13 @@ func validateEntries(entries []Entry) error {
 			if !strings.HasPrefix(e.Prerelease.UpstreamURL, "https://") {
 				return fmt.Errorf("entry %q prerelease.upstreamUrl must use https://", e.ID)
 			}
-			if strings.Contains(e.Prerelease.UpstreamURL, "/archive/refs/heads/") {
+			if isMutableBranchArchiveURL(e.Prerelease.UpstreamURL) {
 				return fmt.Errorf("entry %q prerelease.upstreamUrl must not point to mutable branch archive", e.ID)
+			}
+			for _, m := range e.Prerelease.CNBMirrors {
+				if !strings.HasPrefix(m, "https://") || isMutableBranchArchiveURL(m) {
+					return fmt.Errorf("entry %q prerelease.cnbMirrors contains invalid or mutable URL %q", e.ID, m)
+				}
 			}
 		}
 		if e.Artifact != nil {
@@ -309,6 +334,11 @@ func validateEntries(entries []Entry) error {
 			}
 			if e.Artifact.Size <= 0 {
 				return fmt.Errorf("entry %q has invalid size %d", e.ID, e.Artifact.Size)
+			}
+			if e.Artifact.URL != "" {
+				if !strings.HasPrefix(e.Artifact.URL, "https://") || isMutableBranchArchiveURL(e.Artifact.URL) {
+					return fmt.Errorf("entry %q artifact.url is invalid or mutable branch archive %q", e.ID, e.Artifact.URL)
+				}
 			}
 			if e.Artifact.Tag != "" || e.Artifact.File != "" {
 				if e.Artifact.Tag == "" || e.Artifact.File == "" {

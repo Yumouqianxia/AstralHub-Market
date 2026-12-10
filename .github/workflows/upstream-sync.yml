@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-go@v5
         with:
           go-version: "1.23"
@@ -25,5 +27,27 @@ jobs:
         run: go run ./cmd/market-tool sync-upstream -config upstream.json
       - name: Validate synced market entries
         run: go run ./cmd/market-tool validate -entries entries
-      - name: Show diff summary
-        run: git status --short && git diff --stat
+      - name: Open or update pull request for synced entries
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- entries upstream-digests.json && [ -z "$(git ls-files --others --exclude-standard -- entries upstream-digests.json)" ]; then
+            echo "No upstream changes detected."
+            exit 0
+          fi
+          git config user.name "astralhub-market-bot"
+          git config user.email "bot@astralhub.local"
+          BRANCH="auto/upstream-sync"
+          git checkout -B "$BRANCH"
+          git add entries upstream-digests.json
+          git commit -m "chore(market): sync upstream stable & prerelease entries"
+          git push --force-with-lease origin "$BRANCH"
+          if gh pr view "$BRANCH" >/dev/null 2>&1; then
+            echo "Updated existing PR on $BRANCH."
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(market): sync upstream releases" \
+              --body "Automated dual-channel (stable + prerelease) sync via \`market-tool sync-upstream\`. Merging triggers \`publish-catalog.yml\`."
+          fi
