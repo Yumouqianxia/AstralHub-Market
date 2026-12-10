@@ -31,13 +31,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          BRANCH="auto/upstream-sync"
           if git diff --quiet -- entries upstream-digests.json && [ -z "$(git ls-files --others --exclude-standard -- entries upstream-digests.json)" ]; then
             echo "No upstream changes detected."
+            if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null || true)" = "OPEN" ]; then
+              echo "Closing stale open PR on $BRANCH because upstream now matches main."
+              gh pr close "$BRANCH" --comment "Upstream now matches main; closing stale sync PR." --delete-branch
+            fi
             exit 0
           fi
           git config user.name "astralhub-market-bot"
           git config user.email "bot@astralhub.local"
-          BRANCH="auto/upstream-sync"
           git checkout -B "$BRANCH"
           git add entries upstream-digests.json
           git commit -m "chore(market): sync upstream stable & prerelease entries"

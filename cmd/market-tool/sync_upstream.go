@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -54,7 +55,7 @@ func isCNBHost(rawURL string) bool {
 	if err != nil {
 		return false
 	}
-	host := strings.ToLower(u.Hostname())
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
 	return host == "cnb.cool" || strings.HasSuffix(host, ".cnb.cool")
 }
 
@@ -63,7 +64,12 @@ func isMutableBranchArchiveURL(rawURL string) bool {
 	if err != nil {
 		return true
 	}
-	p := strings.ToLower(u.Path)
+	rawPath := strings.ToLower(u.Path)
+	// Reject any path traversal or backslash tricks before normalization.
+	if strings.Contains(rawPath, "\\") || strings.Contains(rawPath, "..") {
+		return true
+	}
+	p := path.Clean(rawPath)
 	if strings.Contains(p, "/archive/refs/heads/") ||
 		strings.Contains(p, "/-/archive/") ||
 		strings.Contains(p, "/tarball/") ||
@@ -212,6 +218,25 @@ func cmdSyncUpstream(args []string) error {
 			return fmt.Errorf("parse entry %s: %w", t.EntryFile, err)
 		}
 
+		// Seed any pre-existing entry pins into the ledger before updating so replaced releases
+		// remain protected against silent retag mutation if they ever reappear.
+		if entry.Source != nil && entry.Source.UpstreamURL != "" && reSHA256Hex.MatchString(strings.ToLower(entry.Source.SHA256)) {
+			if _, ok := ledger[entry.Source.UpstreamURL]; !ok {
+				ledger[entry.Source.UpstreamURL] = strings.ToLower(entry.Source.SHA256)
+			}
+		}
+		if entry.Prerelease != nil && entry.Prerelease.UpstreamURL != "" && reSHA256Hex.MatchString(strings.ToLower(entry.Prerelease.SHA256)) {
+			if _, ok := ledger[entry.Prerelease.UpstreamURL]; !ok {
+				ledger[entry.Prerelease.UpstreamURL] = strings.ToLower(entry.Prerelease.SHA256)
+			}
+			if entry.Prerelease.Tag != "" && entry.Prerelease.File != "" {
+				k := fmt.Sprintf("%s|%s|%s", strings.ToLower(t.GitHubRepo), entry.Prerelease.Tag, entry.Prerelease.File)
+				if _, ok := ledger[k]; !ok {
+					ledger[k] = strings.ToLower(entry.Prerelease.SHA256)
+				}
+			}
+		}
+
 		if stableRel != nil && stableAsset != nil {
 			sha, size, err := resolveAssetSHA256(client, ghToken, stableAsset)
 			if err != nil {
@@ -230,7 +255,8 @@ func cmdSyncUpstream(args []string) error {
 			entry.Source.GitHubRepo = t.GitHubRepo
 			entry.Source.UpstreamURL = stableAsset.BrowserDownloadURL
 			entry.Source.SHA256 = sha
-			entry.Source.Size = size
+			sz := size
+			entry.Source.Size = &sz
 			if cl := firstSummaryLine(stableRel.Body); cl != "" {
 				entry.Changelog = cl
 			}
@@ -257,8 +283,11 @@ func cmdSyncUpstream(args []string) error {
 					Size:        size,
 				}
 				if stableRel == nil {
-					hasExistingStable := !entry.PrereleaseOnly && entry.Source != nil &&
+					hasSourceStable := entry.Source != nil &&
 						entry.Source.UpstreamURL != "" && reSHA256Hex.MatchString(strings.ToLower(entry.Source.SHA256))
+					hasArtifactStable := entry.Artifact != nil &&
+						reSHA256Hex.MatchString(strings.ToLower(entry.Artifact.SHA256))
+					hasExistingStable := !entry.PrereleaseOnly && (hasSourceStable || hasArtifactStable)
 					if hasExistingStable && !exhaustedAllPages {
 						// Bounded search hit maxPages before seeing a stable release: preserve known-good stable!
 						fmt.Printf("  WARN: hit maxPages=%d without seeing stable for %s; preserving existing stable v%s\n", maxPages, entry.ID, entry.Version)
@@ -269,7 +298,7 @@ func cmdSyncUpstream(args []string) error {
 						if entry.Source != nil {
 							entry.Source.UpstreamURL = ""
 							entry.Source.SHA256 = ""
-							entry.Source.Size = 0
+							entry.Source.Size = nil
 							entry.Source.CNBRepo = ""
 							entry.Source.CNBMirrors = nil
 						}

@@ -47,7 +47,7 @@ type SourceSpec struct {
 	CNBRepo        string   `json:"cnbRepo,omitempty"`
 	CNBMirrors     []string `json:"cnbMirrors,omitempty"`
 	SHA256         string   `json:"sha256,omitempty"`
-	Size           int64    `json:"size,omitempty"`
+	Size           *int64   `json:"size,omitempty"`
 	License        string   `json:"license,omitempty"`
 	Homepage       string   `json:"homepage,omitempty"`
 	Attribution    string   `json:"attribution,omitempty"`
@@ -283,7 +283,7 @@ func validateEntries(entries []Entry) error {
 				if !reSHA256Hex.MatchString(strings.ToLower(e.Source.SHA256)) {
 					return fmt.Errorf("entry %q source with upstreamUrl must provide valid 64-hex sha256", e.ID)
 				}
-				if e.Source.Size <= 0 {
+				if e.Source.Size == nil || *e.Source.Size <= 0 {
 					return fmt.Errorf("entry %q source with upstreamUrl must provide positive size", e.ID)
 				}
 			}
@@ -302,7 +302,7 @@ func validateEntries(entries []Entry) error {
 			if e.Prerelease == nil {
 				return fmt.Errorf("entry %q sets prereleaseOnly=true but has no prerelease object", e.ID)
 			}
-			if e.Artifact != nil || (e.Source != nil && (e.Source.UpstreamURL != "" || e.Source.SHA256 != "" || e.Source.Size > 0 || e.Source.CNBRepo != "" || len(e.Source.CNBMirrors) > 0)) {
+			if e.Artifact != nil || (e.Source != nil && (e.Source.UpstreamURL != "" || e.Source.SHA256 != "" || e.Source.Size != nil || e.Source.CNBRepo != "" || len(e.Source.CNBMirrors) > 0)) {
 				return fmt.Errorf("entry %q sets prereleaseOnly=true and must not carry any top-level stable URLs, CNB mirrors, or stable SHA/size", e.ID)
 			}
 		}
