@@ -7,7 +7,7 @@
   "name": "OK-WW（ok-script 鸣潮自动化）",
   "summary": "ok-script 生态鸣潮自动化套件，复用星枢共享 Python 3.12.10 底座与独立隔离 venv，支持日常、声骸与肉鸽任务",
   "author": "ok-oldking",
-  "version": "3.8.25",
+  "version": "3.8.28",
   "changelog": "使用本工具存在封号风险。如果你不清楚自己在做什么，请不要使用。**",
   "sourceUrl": "https://github.com/ok-oldking/ok-wuthering-waves",
   "tags": [
@@ -19,9 +19,9 @@
   "source": {
     "provider": "github",
     "githubRepo": "ok-oldking/ok-wuthering-waves",
-    "upstreamUrl": "https://github.com/ok-oldking/ok-wuthering-waves/releases/download/v3.8.25/ok-ww-win32-China-full-v3.8.25.zip",
-    "sha256": "279611c671b43eece0ab2e826d1683d7e23bef84bcf72f494fc06b094c0d2d94",
-    "size": 327962811,
+    "upstreamUrl": "https://github.com/ok-oldking/ok-wuthering-waves/releases/download/v3.8.28/ok-ww-win32-China-full-v3.8.28.zip",
+    "sha256": "657dbddd47f74ef44f349a4921bf25903c5b71849e01d0fb8961f5a0bffe7096",
+    "size": 253386601,
     "license": "GPL-3.0",
     "homepage": "https://github.com/ok-oldking/ok-wuthering-waves",
     "attribution": "Upstream by ok-oldking (GPL-3.0)"
