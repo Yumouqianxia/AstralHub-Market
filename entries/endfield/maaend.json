@@ -7,8 +7,8 @@
   "name": "MaaEnd（明日方舟：终末地自动化）",
   "summary": "基于 MaaFramework 的明日方舟：终末地原生自动化资源包，支持日常任务、基建与资源刷取",
   "author": "MaaEnd Team",
-  "version": "3.4.0",
-  "changelog": "3.4.0 (2026-12-04)",
+  "version": "3.7.0",
+  "changelog": "3.7.0 (2026-12-24)",
   "sourceUrl": "https://github.com/MaaEnd/MaaEnd",
   "tags": [
     "明日方舟：终末地",
@@ -19,10 +19,10 @@
   "source": {
     "provider": "mirrorchyan",
     "githubRepo": "MaaEnd/MaaEnd",
-    "upstreamUrl": "https://github.com/MaaEnd/MaaEnd/releases/download/v3.4.0/MaaEnd-win-x86_64-v3.4.0.zip",
+    "upstreamUrl": "https://github.com/MaaEnd/MaaEnd/releases/download/v3.7.0/MaaEnd-win-x86_64-v3.7.0.zip",
     "mirrorchyanRid": "MaaEnd",
-    "sha256": "05c90c36a183e9fd80f6c01942ed00507b5666ccc7cee7d17a9ae82a495fb3c2",
-    "size": 329329434,
+    "sha256": "841e6f7bf3ec8208a1f677a0bf3de1696dada685917554227ece66d172121d55",
+    "size": 337818474,
     "license": "GPL-3.0",
     "homepage": "https://github.com/MaaEnd/MaaEnd",
     "attribution": "Upstream by MaaEnd Team (GPL-3.0)"
@@ -32,13 +32,13 @@
     "entryHint": "interface.json"
   },
   "prerelease": {
-    "version": "3.5.0-beta.5",
-    "changelog": "3.5.0-beta.5 (2026-12-09)",
-    "publishedAt": "2026-12-09T14:41:21Z",
-    "tag": "v3.5.0-beta.5",
-    "file": "MaaEnd-win-x86_64-v3.5.0-beta.5.zip",
-    "upstreamUrl": "https://github.com/MaaEnd/MaaEnd/releases/download/v3.5.0-beta.5/MaaEnd-win-x86_64-v3.5.0-beta.5.zip",
-    "sha256": "68e8270dbb1b70cedb3056d3c656bc53941c4c3285678dafa288b22207fffd6d",
-    "size": 331080969
+    "version": "3.8.0-beta.2",
+    "changelog": "3.8.0-beta.2 (2026-12-26)",
+    "publishedAt": "2026-12-26T14:45:02Z",
+    "tag": "v3.8.0-beta.2",
+    "file": "MaaEnd-win-x86_64-v3.8.0-beta.2.zip",
+    "upstreamUrl": "https://github.com/MaaEnd/MaaEnd/releases/download/v3.8.0-beta.2/MaaEnd-win-x86_64-v3.8.0-beta.2.zip",
+    "sha256": "b3385c4ce7169e0db7e678e7f7d47920d789ca5ea579b7ef39ada70738248440",
+    "size": 337823231
   }
 }

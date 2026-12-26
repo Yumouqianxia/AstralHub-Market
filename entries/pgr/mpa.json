@@ -7,8 +7,8 @@
   "name": "MPA（战双帕弥什自动化）",
   "summary": "基于 MaaFramework 的战双帕弥什自动化资源包，星枢自动复用共享 Python 3.12.10 + 独立 venv 原生执行，无需拉起 FOS.exe",
   "author": "overflow65537",
-  "version": "3.14.0",
-  "changelog": "[3.14.0] - 2026-12-09",
+  "version": "3.14.22",
+  "changelog": "[3.14.22] - 2026-12-26",
   "sourceUrl": "https://github.com/overflow65537/MAA_Punish",
   "tags": [
     "战双帕弥什",
@@ -19,10 +19,10 @@
   "source": {
     "provider": "mirrorchyan",
     "githubRepo": "overflow65537/MAA_Punish",
-    "upstreamUrl": "https://github.com/overflow65537/MAA_Punish/releases/download/v3.14.0/MPA-win-x86_64-v3.14.0.zip",
+    "upstreamUrl": "https://github.com/overflow65537/MAA_Punish/releases/download/v3.14.22/MPA-win-x86_64-v3.14.22.zip",
     "mirrorchyanRid": "MPA",
-    "sha256": "05f86eacde640846bb613e89e5b58646585c835a77ea652f6628a599559f527b",
-    "size": 194854926,
+    "sha256": "9cb84fe364a9a2aa384200c1137d24dd528645769ee4b45c6bee5ff24ffdb1c5",
+    "size": 196401815,
     "license": "GPL-3.0",
     "homepage": "https://github.com/overflow65537/MAA_Punish",
     "attribution": "Upstream by overflow65537 (GPL-3.0)"
