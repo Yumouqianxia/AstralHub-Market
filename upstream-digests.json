@@ -1,16 +1,26 @@
 {
   "bnanz0/ok-nte|v1.4.10|ok-nte-win32.zip": "e7c8105cc66a854cdc4769c92731d1f00318d9e566424c1812640143de867f69",
   "bnanz0/ok-nte|v1.5.19|ok-nte-win32.zip": "6d82c037b420c0b62046aaf776c6a0dfdddb36c7aa6c93d1ed96a3d854d0b981",
+  "bnanz0/ok-nte|v1.6.9|ok-nte-win32.zip": "c9ce664118f7c27f89904ebd08ebfcd14aaa90156b13601d17419cf567f1d5da",
   "https://github.com/BnanZ0/ok-nte/releases/download/v1.4.10/ok-nte-win32.zip": "e7c8105cc66a854cdc4769c92731d1f00318d9e566424c1812640143de867f69",
   "https://github.com/BnanZ0/ok-nte/releases/download/v1.5.19/ok-nte-win32.zip": "6d82c037b420c0b62046aaf776c6a0dfdddb36c7aa6c93d1ed96a3d854d0b981",
+  "https://github.com/BnanZ0/ok-nte/releases/download/v1.6.9/ok-nte-win32.zip": "c9ce664118f7c27f89904ebd08ebfcd14aaa90156b13601d17419cf567f1d5da",
   "https://github.com/MaaEnd/MaaEnd/releases/download/v3.4.0/MaaEnd-win-x86_64-v3.4.0.zip": "05c90c36a183e9fd80f6c01942ed00507b5666ccc7cee7d17a9ae82a495fb3c2",
   "https://github.com/MaaEnd/MaaEnd/releases/download/v3.5.0-beta.5/MaaEnd-win-x86_64-v3.5.0-beta.5.zip": "68e8270dbb1b70cedb3056d3c656bc53941c4c3285678dafa288b22207fffd6d",
+  "https://github.com/MaaEnd/MaaEnd/releases/download/v3.8.0/MaaEnd-win-x86_64-v3.8.0.zip": "9813e7ad31994d5c94674b708114fb4016b1a7b39338cf3bb37d803cc5560d65",
+  "https://github.com/MaaEnd/MaaEnd/releases/download/v3.9.0-beta.1/MaaEnd-win-x86_64-v3.9.0-beta.1.zip": "4fa16d62fbc95dcaaff17984be8895011a00b483e52116d6e55d36f3bb0c80c0",
   "https://github.com/longer-sausage/ok-ap/releases/download/v0.3.6/ok-ap-win32-v0.3.6.zip": "bd78f31bf0bc4c691efccb4112c2ee552dce3bb092c4735b19d04e9737406684",
   "https://github.com/ok-oldking/ok-wuthering-waves/releases/download/v3.8.25/ok-ww-win32-China-full-v3.8.25.zip": "279611c671b43eece0ab2e826d1683d7e23bef84bcf72f494fc06b094c0d2d94",
+  "https://github.com/ok-oldking/ok-wuthering-waves/releases/download/v4.0.7/ok-ww-win32-China-full-v4.0.7.zip": "e0ba7993580797c707f8e8995fb860758d7c89f68abe22370824fb80f1cd9fb2",
   "https://github.com/overflow65537/MAA_Punish/releases/download/v3.14.0/MPA-win-x86_64-v3.14.0.zip": "05f86eacde640846bb613e89e5b58646585c835a77ea652f6628a599559f527b",
+  "https://github.com/overflow65537/MAA_Punish/releases/download/v3.14.26/MPA-win-x86_64-v3.14.26.zip": "ff1c754007ee1ffc47445c30b8b7b097a0432924108b6ff8cf0acbcb4bdc17b8",
   "longer-sausage/ok-ap|v0.3.6|ok-ap-win32-v0.3.6.zip": "bd78f31bf0bc4c691efccb4112c2ee552dce3bb092c4735b19d04e9737406684",
   "maaend/maaend|v3.4.0|MaaEnd-win-x86_64-v3.4.0.zip": "05c90c36a183e9fd80f6c01942ed00507b5666ccc7cee7d17a9ae82a495fb3c2",
   "maaend/maaend|v3.5.0-beta.5|MaaEnd-win-x86_64-v3.5.0-beta.5.zip": "68e8270dbb1b70cedb3056d3c656bc53941c4c3285678dafa288b22207fffd6d",
+  "maaend/maaend|v3.8.0|MaaEnd-win-x86_64-v3.8.0.zip": "9813e7ad31994d5c94674b708114fb4016b1a7b39338cf3bb37d803cc5560d65",
+  "maaend/maaend|v3.9.0-beta.1|MaaEnd-win-x86_64-v3.9.0-beta.1.zip": "4fa16d62fbc95dcaaff17984be8895011a00b483e52116d6e55d36f3bb0c80c0",
   "ok-oldking/ok-wuthering-waves|v3.8.25|ok-ww-win32-China-full-v3.8.25.zip": "279611c671b43eece0ab2e826d1683d7e23bef84bcf72f494fc06b094c0d2d94",
-  "overflow65537/maa_punish|v3.14.0|MPA-win-x86_64-v3.14.0.zip": "05f86eacde640846bb613e89e5b58646585c835a77ea652f6628a599559f527b"
+  "ok-oldking/ok-wuthering-waves|v4.0.7|ok-ww-win32-China-full-v4.0.7.zip": "e0ba7993580797c707f8e8995fb860758d7c89f68abe22370824fb80f1cd9fb2",
+  "overflow65537/maa_punish|v3.14.0|MPA-win-x86_64-v3.14.0.zip": "05f86eacde640846bb613e89e5b58646585c835a77ea652f6628a599559f527b",
+  "overflow65537/maa_punish|v3.14.26|MPA-win-x86_64-v3.14.26.zip": "ff1c754007ee1ffc47445c30b8b7b097a0432924108b6ff8cf0acbcb4bdc17b8"
 }
